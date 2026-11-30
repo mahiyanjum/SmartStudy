@@ -1,0 +1,488 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Notes & Materials – SmartStudy</title>
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
+  <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.10.0/font/bootstrap-icons.css" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/style.css">
+  <style>
+    body {
+      background-color: #f7f7fc;
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      color: #1e1b4b;
+    }
+    /* Sidebar Styling */
+    .sidebar {
+      width: 240px;
+      min-height: 100vh;
+      background-color: #f3f3fe;
+      border-right: 1px solid #e2e8f0;
+      position: fixed;
+      top: 0;
+      left: 0;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      padding: 1.5rem 1rem;
+      z-index: 100;
+    }
+    .sidebar .nav-link {
+      color: #64748b;
+      font-weight: 500;
+      padding: 0.7rem 1rem;
+      border-radius: 0.5rem;
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      font-size: 0.95rem;
+      margin-bottom: 0.25rem;
+    }
+    .sidebar .nav-link:hover, .sidebar .nav-link.active {
+      color: #4f46e5;
+      background-color: #e0e7ff;
+      font-weight: 600;
+    }
+    /* Main Content Layout */
+    .main-wrapper {
+      margin-left: 240px;
+      padding: 1.5rem 2.5rem;
+    }
+    /* Header Search & Input */
+    .search-input {
+      background-color: #ffffff;
+      border: 1px solid #e2e8f0;
+      border-radius: 0.6rem;
+      padding-left: 2.5rem;
+      font-size: 0.9rem;
+    }
+    .search-icon {
+      position: absolute;
+      left: 0.9rem;
+      top: 50%;
+      transform: translateY(-50%);
+      color: #94a3b8;
+    }
+    /* Stats & Cards */
+    .stat-card {
+      background: #ffffff;
+      border-radius: 0.85rem;
+      border: 1px solid #f1f5f9;
+      padding: 1rem 1.25rem;
+      box-shadow: 0 2px 4px rgba(0,0,0,0.02);
+    }
+    .icon-badge {
+      width: 40px;
+      height: 40px;
+      border-radius: 0.5rem;
+      background-color: #e0e7ff;
+      color: #4f46e5;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      font-size: 1.2rem;
+    }
+    .filter-box {
+      background-color: #ffffff;
+      border-radius: 0.85rem;
+      border: 1px solid #f1f5f9;
+      padding: 1rem 1.25rem;
+    }
+    /* Category Badges & Pills */
+    .pill-filter {
+      font-size: 0.82rem;
+      padding: 0.4rem 0.9rem;
+      border-radius: 0.5rem;
+      border: none;
+      background-color: #f1f5f9;
+      color: #64748b;
+      font-weight: 500;
+      cursor: pointer;
+    }
+    .pill-filter.active {
+      background-color: #4f46e5;
+      color: #ffffff;
+      font-weight: 600;
+    }
+    .badge-soft-purple {
+      background-color: #e0e7ff;
+      color: #4f46e5;
+      font-weight: 600;
+      font-size: 11px;
+      padding: 0.35em 0.65em;
+      border-radius: 0.375rem;
+    }
+    .badge-soft-red {
+      color: #dc2626;
+      font-weight: 600;
+      font-size: 11px;
+    }
+    .badge-soft-blue {
+      color: #2563eb;
+      font-weight: 600;
+      font-size: 11px;
+    }
+    /* Document Cards */
+    .document-card {
+      background: #ffffff;
+      border-radius: 0.85rem;
+      border: 1px solid #f1f5f9;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.02);
+      transition: transform 0.2s ease, box-shadow 0.2s ease;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      height: 100%;
+    }
+    .document-card:hover {
+      transform: translateY(-3px);
+      box-shadow: 0 8px 15px rgba(0,0,0,0.05);
+    }
+    .card-footer-action {
+      background-color: #f8fafc;
+      border-top: 1px solid #f1f5f9;
+      border-bottom-left-radius: 0.85rem;
+      border-bottom-right-radius: 0.85rem;
+      padding: 0.6rem 1rem;
+    }
+    .btn-action-text {
+      color: #4f46e5;
+      font-weight: 600;
+      font-size: 0.82rem;
+      text-decoration: none;
+      background: none;
+      border: none;
+      padding: 0;
+    }
+    .btn-action-text:hover {
+      text-decoration: underline;
+    }
+    .btn-action-secondary {
+      color: #64748b;
+      font-weight: 500;
+      font-size: 0.82rem;
+      text-decoration: none;
+    }
+    .upload-callout {
+      background-color: #f0f0ff;
+      border-radius: 0.85rem;
+      border: 1px solid #e0e7ff;
+      padding: 1.25rem 1.5rem;
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Left Sidebar Navigation -->
+  <aside class="sidebar">
+    <div>
+      <a href="dashboard.html" class="d-flex align-items-center gap-2 text-decoration-none px-2 mb-4">
+        <span class="badge bg-primary text-white rounded-circle p-2 d-flex align-items-center justify-content-center" style="width: 28px; height: 28px;">
+          <i class="bi bi-journal-bookmark-fill small"></i>
+        </span>
+        <span class="fs-5 fw-bold text-dark">SmartStudy</span>
+      </a>
+
+      <nav class="nav flex-column">
+        <a class="nav-link" href="dashboard.html">
+          <i class="bi bi-grid"></i> Dashboard
+        </a>
+        <a class="nav-link active" href="notes.html">
+          <i class="bi bi-journal-text"></i> Notes & Materials
+        </a>
+        <a class="nav-link" href="groups.html">
+          <i class="bi bi-people"></i> Study Groups
+        </a>
+        <a class="nav-link" href="quizzes.html">
+          <i class="bi bi-card-checklist"></i> Quiz
+        </a>
+        <a class="nav-link" href="flashcards.html">
+          <i class="bi bi-layers"></i> Flashcards
+        </a>
+      </nav>
+    </div>
+
+    <!-- Bottom Sidebar Links -->
+    <nav class="nav flex-column border-top pt-3">
+      <a class="nav-link" href="settings.html">
+        <i class="bi bi-gear"></i> Settings
+      </a>
+      <a class="nav-link" href="support.html">
+        <i class="bi bi-question-circle"></i> Help & Support
+      </a>
+      <a class="nav-link text-danger" href="login.php">
+        <i class="bi bi-box-arrow-left"></i> Log Out
+      </a>
+    </nav>
+  </aside>
+
+  <!-- Main Content Area -->
+  <div class="main-wrapper">
+    
+    <!-- Top Bar: Search and Profile -->
+    <header class="d-flex justify-content-between align-items-center mb-4">
+      <div class="position-relative" style="width: 380px;">
+        <i class="bi bi-search search-icon"></i>
+        <input type="text" class="form-control search-input py-2" placeholder="Search courses, notes, flashcards...">
+      </div>
+
+      <div class="d-flex align-items-center gap-3">
+        <button class="btn btn-light rounded-circle p-2 position-relative border-0" style="width: 38px; height: 38px;">
+          <i class="bi bi-bell text-secondary"></i>
+          <span class="position-absolute top-1 start-100 translate-middle p-1 bg-danger border border-light rounded-circle"></span>
+        </button>
+
+        <div class="d-flex align-items-center gap-2">
+          <span class="badge bg-primary rounded-circle p-2 d-flex align-items-center justify-content-center" style="width: 38px; height: 38px;">
+            <i class="bi bi-person-fill fs-6 text-white"></i>
+          </span>
+          <div class="lh-sm">
+            <h6 class="fw-bold mb-0 text-dark small">Name</h6>
+            <span class="text-muted" style="font-size: 11px;">Computer Science</span>
+          </div>
+        </div>
+      </div>
+    </header>
+
+    <!-- Page Title & Primary Action -->
+    <div class="d-flex justify-content-between align-items-start mb-4">
+      <div>
+        <h2 class="fw-bold text-dark mb-1">Notes & Materials</h2>
+        <p class="text-muted small mb-0">Access, search, and manage your course lecture notes, study guides, and reference documents.</p>
+      </div>
+      <button class="btn btn-primary px-3 py-2 rounded-3 fw-semibold shadow-sm d-flex align-items-center gap-2" style="background-color: #4f46e5; border: none;">
+        <i class="bi bi-upload"></i> Upload Note
+      </button>
+    </div>
+
+    <!-- Quick Stats Cards Row -->
+    <div class="row g-3 mb-4">
+      <div class="col-md-3">
+        <div class="stat-card d-flex align-items-center gap-3">
+          <span class="icon-badge"><i class="bi bi-collection"></i></span>
+          <div>
+            <h4 class="fw-bold text-dark mb-0">142</h4>
+            <span class="text-muted" style="font-size: 12px;">Total Materials</span>
+          </div>
+        </div>
+      </div>
+      <div class="col-md-3">
+        <div class="stat-card d-flex align-items-center gap-3">
+          <span class="icon-badge"><i class="bi bi-check2-circle"></i></span>
+          <div>
+            <h4 class="fw-bold text-dark mb-0">18</h4>
+            <span class="text-muted" style="font-size: 12px;">Downloaded Offline</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- Search & Filters Container -->
+    <div class="filter-box mb-4">
+      <!-- Search Field -->
+      <div class="position-relative mb-3">
+        <i class="bi bi-search search-icon"></i>
+        <input type="text" class="form-control search-input py-2" placeholder="Search by note title, course code (e.g. CS301), topic, or instructor...">
+      </div>
+
+      <!-- Filters & Sorting Controls -->
+      <div class="d-flex flex-wrap align-items-center justify-content-between gap-2">
+        <div class="d-flex flex-wrap align-items-center gap-2">
+          <button class="pill-filter active">All Courses</button>
+          <button class="pill-filter">Computer Science (CS)</button>
+          <button class="pill-filter">Mathematics</button>
+          <button class="pill-filter">Physics</button>
+          <button class="pill-filter">Software Engin</button>
+        </div>
+
+        <div class="d-flex align-items-center gap-2">
+          <select class="form-select form-select-sm border-light-subtle bg-light" style="width: auto; font-size: 12px;">
+            <option>All Types</option>
+            <option>PDF Document</option>
+            <option>DOCX Document</option>
+            <option>Presentation Slides</option>
+            <option>Cheat Sheet</option>
+          </select>
+          <select class="form-select form-select-sm border-light-subtle bg-light" style="width: auto; font-size: 12px;">
+            <option>Sort: Newest First</option>
+            <option>Sort: Most Downloaded</option>
+            <option>Sort: Course Code</option>
+          </select>
+        </div>
+      </div>
+    </div>
+
+    <!-- 6 Document Grid Cards -->
+    <div class="row g-3 mb-4">
+      
+      <!-- Card 1 -->
+      <div class="col-md-4">
+        <div class="document-card">
+          <div class="p-3">
+            <div class="d-flex justify-content-between align-items-center mb-2">
+              <span class="badge-soft-purple">CS301: Data Structures</span>
+              <span class="badge-soft-red"><i class="bi bi-file-earmark-pdf me-1"></i>PDF</span>
+            </div>
+            <h6 class="fw-bold text-dark mb-2" style="font-size: 0.92rem; line-height: 1.3;">
+              Data Structures & Algorithms – Complete Midterm Guide
+            </h6>
+            <p class="text-muted mb-0" style="font-size: 11.5px;">
+              PDF Document • 4.8 MB • 34 Pages
+            </p>
+          </div>
+          <div class="card-footer-action d-flex align-items-center gap-3">
+            <a href="#" class="btn-action-secondary">View</a>
+            <button class="btn-action-text"><i class="bi bi-download me-1"></i>Download</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Card 2 -->
+      <div class="col-md-4">
+        <div class="document-card">
+          <div class="p-3">
+            <div class="d-flex justify-content-between align-items-center mb-2">
+              <span class="badge-soft-purple">CS204: Operating Systems</span>
+              <span class="badge-soft-red"><i class="bi bi-file-earmark-pdf me-1"></i>PDF</span>
+            </div>
+            <h6 class="fw-bold text-dark mb-2" style="font-size: 0.92rem; line-height: 1.3;">
+              Operating Systems Lecture 08: Process Scheduling & ...
+            </h6>
+            <p class="text-muted mb-0" style="font-size: 11.5px;">
+              PDF Document • 3.2 MB • 28 Pages
+            </p>
+          </div>
+          <div class="card-footer-action d-flex align-items-center gap-3">
+            <a href="#" class="btn-action-secondary">View</a>
+            <button class="btn-action-text"><i class="bi bi-download me-1"></i>Download</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Card 3 -->
+      <div class="col-md-4">
+        <div class="document-card">
+          <div class="p-3">
+            <div class="d-flex justify-content-between align-items-center mb-2">
+              <span class="badge-soft-purple">CS340: Database Systems</span>
+              <span class="badge-soft-purple"><i class="bi bi-grid-3x3-gap me-1"></i>CHEAT SHEET</span>
+            </div>
+            <h6 class="fw-bold text-dark mb-2" style="font-size: 0.92rem; line-height: 1.3;">
+              Database Normalization & SQL Optimization Cheat Sheet
+            </h6>
+            <p class="text-muted mb-0" style="font-size: 11.5px;">
+              Cheat Sheet (PDF) • 1.5 MB • 4 Pages
+            </p>
+          </div>
+          <div class="card-footer-action d-flex align-items-center gap-3">
+            <a href="#" class="btn-action-secondary">View</a>
+            <button class="btn-action-text"><i class="bi bi-download me-1"></i>Download</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Card 4 -->
+      <div class="col-md-4">
+        <div class="document-card">
+          <div class="p-3">
+            <div class="d-flex justify-content-between align-items-center mb-2">
+              <span class="badge-soft-purple">MATH210: Discrete Math</span>
+              <span class="badge-soft-blue"><i class="bi bi-file-earmark-word me-1"></i>DOCX</span>
+            </div>
+            <h6 class="fw-bold text-dark mb-2" style="font-size: 0.92rem; line-height: 1.3;">
+              Discrete Probability & Markov Chains Reference Summary
+            </h6>
+            <p class="text-muted mb-0" style="font-size: 11.5px;">
+              DOCX Document • 2.1 MB • 16 Pages
+            </p>
+          </div>
+          <div class="card-footer-action d-flex align-items-center gap-3">
+            <a href="#" class="btn-action-secondary">View</a>
+            <button class="btn-action-text"><i class="bi bi-download me-1"></i>Download</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Card 5 -->
+      <div class="col-md-4">
+        <div class="document-card">
+          <div class="p-3">
+            <div class="d-flex justify-content-between align-items-center mb-2">
+              <span class="badge-soft-purple">CS405: Computer Networks</span>
+              <span class="badge-soft-purple"><i class="bi bi-file-earmark-ppt me-1"></i>PPTX</span>
+            </div>
+            <h6 class="fw-bold text-dark mb-2" style="font-size: 0.92rem; line-height: 1.3;">
+              Computer Networks: TCP/IP Stack & Socket Programmin...
+            </h6>
+            <p class="text-muted mb-0" style="font-size: 11.5px;">
+              Slides (PPTX) • 8.4 MB • 52 Slides
+            </p>
+          </div>
+          <div class="card-footer-action d-flex align-items-center gap-3">
+            <a href="#" class="btn-action-secondary">View</a>
+            <button class="btn-action-text"><i class="bi bi-download me-1"></i>Download</button>
+          </div>
+        </div>
+      </div>
+
+      <!-- Card 6 -->
+      <div class="col-md-4">
+        <div class="document-card">
+          <div class="p-3">
+            <div class="d-flex justify-content-between align-items-center mb-2">
+              <span class="badge-soft-purple">CS350: Software Engineering</span>
+              <span class="badge-soft-red"><i class="bi bi-file-earmark-pdf me-1"></i>PDF</span>
+            </div>
+            <h6 class="fw-bold text-dark mb-2" style="font-size: 0.92rem; line-height: 1.3;">
+              Software Engineering Design Patterns (GoF) Quick...
+            </h6>
+            <p class="text-muted mb-0" style="font-size: 11.5px;">
+              PDF Document • 2.9 MB • 22 Pages
+            </p>
+          </div>
+          <div class="card-footer-action d-flex align-items-center gap-3">
+            <a href="#" class="btn-action-secondary">View</a>
+            <button class="btn-action-text"><i class="bi bi-download me-1"></i>Download</button>
+          </div>
+        </div>
+      </div>
+
+    </div>
+
+    <!-- Pagination & Result Summary -->
+    <div class="d-flex justify-content-between align-items-center mb-4">
+      <span class="text-muted small">Showing <strong>1–6</strong> of <strong>142</strong> notes and materials</span>
+      
+      <nav>
+        <ul class="pagination pagination-sm mb-0 align-items-center gap-1">
+          <li class="page-item disabled"><a class="page-item link-secondary px-2" href="#"><i class="bi bi-chevron-left"></i></a></li>
+          <li class="page-item"><a class="page-link active rounded-2 border-0 bg-primary" href="#">1</a></li>
+          <li class="page-item"><a class="page-link rounded-2 border-0 text-dark" href="#">2</a></li>
+          <li class="page-item"><a class="page-link rounded-2 border-0 text-dark" href="#">3</a></li>
+          <li class="page-item disabled"><span class="page-link border-0 text-muted">...</span></li>
+          <li class="page-item"><a class="page-link rounded-2 border-0 text-dark" href="#">24</a></li>
+          <li class="page-item"><a class="page-link link-secondary px-2 border-0" href="#"><i class="bi bi-chevron-right"></i></a></li>
+        </ul>
+      </nav>
+    </div>
+
+    <!-- Bottom Upload Callout Banner -->
+    <div class="upload-callout d-flex justify-content-between align-items-center">
+      <div class="d-flex align-items-center gap-3">
+        <span class="icon-badge bg-white shadow-sm"><i class="bi bi-cloud-arrow-up text-primary"></i></span>
+        <div>
+          <h6 class="fw-bold text-dark mb-0">Have new study notes or lecture slides?</h6>
+          <p class="text-muted small mb-0">Share your summaries with peers and earn verified contributor badges.</p>
+        </div>
+      </div>
+      <button class="btn btn-primary px-4 py-2 rounded-3 fw-semibold shadow-sm" style="background-color: #4f46e5; border: none;">
+        Upload Now
+      </button>
+    </div>
+
+  </div>
+
+  <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
+</body>
+</html>
